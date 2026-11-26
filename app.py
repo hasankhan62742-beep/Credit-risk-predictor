@@ -12,7 +12,10 @@ st.set_page_config(page_title="Credit Risk Intelligence System", page_icon="💳
 def load_artifacts():
     model = joblib.load("credit_risk_model.pkl")
     feature_names = joblib.load("feature_names.pkl")
-    explainer = joblib.load("shap_explainer.pkl")
+    # NOTE: shap_explainer.pkl is not loaded on purpose - it was pickled with numba
+    # inside it (Python 3.12 training env) and Streamlit Cloud cannot unpickle it.
+    # Building the explainer fresh from the model gives the same SHAP output.
+    explainer = shap.TreeExplainer(model)
     with open("model_config.json") as f:
         config = json.load(f)
     return model, feature_names, explainer, config
